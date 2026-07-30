@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Adder Tool - Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📨</text></svg>">
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">📨</span>
+                <span class="logo-text">Tele Adder</span>
+            </div>
+            <p class="sidebar-version">v3.1 Dashboard</p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="config">
+                <span class="nav-icon">⚙️</span> Configuration
+            </a>
+            <a href="#" class="nav-item" data-page="accounts">
+                <span class="nav-icon">👥</span> Accounts
+            </a>
+            <a href="#" class="nav-item" data-page="scrape">
+                <span class="nav-icon">🔍</span> Scrape Members
+            </a>
+            <a href="#" class="nav-item" data-page="premium-scrape">
+                <span class="nav-icon">⚡</span> Premium Scraper
+            </a>
+            <a href="#" class="nav-item" data-page="premium-adder">
+                <span class="nav-icon">💎</span> Premium Auto-Add
+            </a>
+            <a href="#" class="nav-item" data-page="premium-dm">
+                <span class="nav-icon">✉️</span> Mass DM
+            </a>
+            <a href="#" class="nav-item" data-page="premium-report">
+                <span class="nav-icon">🚨</span> Mass Report
+            </a>
+            <a href="#" class="nav-item" data-page="premium-group-actions">
+                <span class="nav-icon">🔗</span> Join/Leave Groups
+            </a>
+            <a href="#" class="nav-item" data-page="add">
+                <span class="nav-icon">➕</span> Add Members
+            </a>
+            <a href="#" class="nav-item" data-page="leave">
+                <span class="nav-icon">🚪</span> Leave Groups
+            </a>
+            <a href="#" class="nav-item" data-page="stats">
+                <span class="nav-icon">📊</span> Statistics
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <p>Made with ❤️</p>
+            <p class="small">Telegram @DearSaif</p>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <h1 class="page-title" id="pageTitle">Configuration</h1>
+            <div class="topbar-status">
+                <span class="status-dot" id="connectionDot" title="Connected"></span>
+                <span id="connectionText">Connected</span>
+                <span class="time" id="currentTime"></span>
+            </div>
+        </header>
+
+        <!-- Page: Configuration -->
+        <section class="page active" id="page-config">
+            <div class="card">
+                <div class="card-header">
+                    <h2>⚙️ Group Configuration</h2>
+                    <button class="btn btn-sm btn-outline" onclick="loadConfig()">🔄 Refresh</button>
+                </div>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Source Group ID</label>
+                            <input type="text" id="cfg_group_source" placeholder="e.g. 1862382526">
+                        </div>
+                        <div class="form-group">
+                            <label>Source Group Username</label>
+                            <input type="text" id="cfg_group_source_username" placeholder="e.g. PublicSource_Chat">
+                        </div>
+                        <div class="form-group">
+                            <label>Target Group ID</label>
+                            <input type="text" id="cfg_group_target" placeholder="e.g. 1527757925">
+                        </div>
+                        <div class="form-group">
+                            <label>Target Group Username</label>
+                            <input type="text" id="cfg_group_target_username" placeholder="e.g. MastiChats">
+                        </div>
+                        <div class="form-group">
+                            <label>Active Filter</label>
+                            <select id="cfg_from_date_active">
+                                <option value="UserStatus.RECENTLY">Recently</option>
+                                <option value="UserStatus.ONLINE">Online</option>
+                                <option value="UserStatus.LAST_WEEK">Last Week</option>
+                                <option value="UserStatus.LAST_MONTH">Last Month</option>
+                                <option value="UserStatus.OFFLINE">Offline</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Delay (seconds per member)</label>
+                            <input type="number" id="cfg_wait_time" value="30" min="1" max="300">
+                        </div>
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <div class="toggle-group">
+                                <label class="toggle">
+                                    <input type="checkbox" id="cfg_auto_join" checked>
+                                    <span class="toggle-slider"></span>
+                                    Auto-Join Groups
+                                </label>
+                                <label class="toggle">
+                                    <input type="checkbox" id="cfg_spam_check" checked>
+                                    <span class="toggle-slider"></span>
+                                    Spam Check
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="saveConfig()">💾 Save Configuration</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Group ID Finder -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🔍 Find Group ID</h2>
+                </div>
+                <div class="card-body">
+                    <div class="inline-form">
+                        <div class="form-group flex-grow">
+                            <input type="text" id="groupUsernameInput"
+                                placeholder="Enter group username (e.g. @MyGroup)">
+                        </div>
+                        <button class="btn btn-accent" onclick="findGroupId()">Find ID</button>
+                    </div>
+                    <div id="groupidResult" class="result-box hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page: Accounts -->
+        <section class="page" id="page-accounts">
+            <div class="card">
+                <div class="card-header">
+                    <h2>👥 Manage Accounts</h2>
+                    <div>
+                        <button class="btn btn-primary btn-sm" onclick="runLogin()">🔑 Login All</button>
+                        <button class="btn btn-accent btn-sm" onclick="runSignup()">📝 Sign Up All</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="add-account-form">
+                        <h3>Add Account</h3>
+                        <div class="form-grid form-grid-4">
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="text" id="acc_phone" placeholder="+91XXXXXXXXXX">
+                            </div>
+                            <div class="form-group">
+                                <label>API ID</label>
+                                <input type="number" id="acc_api_id" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>API Hash</label>
+                                <input type="text" id="acc_api_hash" value="">
+                            </div>
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <button class="btn btn-primary" onclick="addAccount()">➕ Add</button>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    <h3>Current Accounts (<span id="accountCount">0</span>)</h3>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Phone</th>
+                                    <th>API ID</th>
+                                    <th>API Hash</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountsTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-muted">No accounts yet. Add one above or upload
+                                        phone.csv.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Session Files -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📁 Session Files</h2>
+                    <span class="badge badge-premium">PREMIUM</span>
+                    <div>
+                        <button class="btn btn-sm btn-accent" onclick="validateSessions()">✅ Validate All</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="premium-features" style="margin-bottom: 12px;">
+                        <span>✅ Drop .session files into session/ folder</span>
+                        <span>✅ Auto-detect phones from filenames</span>
+                        <span>✅ Validate if sessions are still logged in</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Phone</th>
+                                    <th>Size</th>
+                                    <th>In Config</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessionsTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-muted">No session files found in session/ folder.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CSV Upload / Bulk Import -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📄 Phone Numbers (phone.csv)</h2>
+                    <span class="badge badge-premium">PREMIUM</span>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Current phone.csv count: <strong id="phoneCsvCount">0</strong></label>
+                        <textarea id="phoneCsvContent" rows="5"
+                            placeholder="Paste phone numbers here, one per line, to update phone.csv"></textarea>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn btn-outline" onclick="savePhoneCsv()">💾 Save to phone.csv</button>
+                        <button class="btn btn-premium" onclick="importFromCsv()">⬇️ Import All to Config</button>
+                        <button class="btn btn-outline" onclick="exportToCsv()">⬆️ Export from Config</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generate Config from CSV -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>⚙️ Generate Config from phone.csv</h2>
+                    <span class="badge badge-premium">PREMIUM</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Quickly build a full config.json with all accounts from phone.csv.</p>
+                    <div class="form-grid form-grid-3">
+                        <div class="form-group">
+                            <label>Source Group ID</label>
+                            <input type="text" id="gen_group_source" placeholder="e.g. 123456789">
+                        </div>
+                        <div class="form-group">
+                            <label>Target Group ID</label>
+                            <input type="text" id="gen_group_target" placeholder="e.g. 987654321">
+                        </div>
+                        <div class="form-group">
+                            <label>Delay (seconds)</label>
+                            <input type="number" id="gen_delay" value="10" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Source Username</label>
+                            <input type="text" id="gen_src_user" placeholder="@sourcegroup">
+                        </div>
+                        <div class="form-group">
+                            <label>Target Username</label>
+                            <input type="text" id="gen_tgt_user" placeholder="@targetgroup">
+                        </div>
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <button class="btn btn-premium" onclick="generateConfigFromCsv()" style="width:100%;">⚡
+                                Generate Config</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page: Scrape Members -->
+        <section class="page" id="page-scrape">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🔍 Scrape Members</h2>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Scrape members from source group and filter out those already in target group
+                        and admins.</p>
+                    <div class="form-group">
+                        <label>Method</label>
+                        <div class="radio-group">
+                            <label class="radio"><input type="radio" name="scrapeMethod" value="username" checked>
+                                Username</label>
+                            <label class="radio"><input type="radio" name="scrapeMethod" value="id"> User ID</label>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-lg" onclick="runScrape()">🔍 Start Scraping</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page: Premium Scraper -->
+        <section class="page" id="page-premium-scrape">
+            <div class="card">
+                <div class="card-header">
+                    <h2>⚡ Premium Parallel Scraper</h2>
+                    <span class="badge badge-premium">PREMIUM</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Uses ALL accounts simultaneously for 40-80x faster scraping. Supports 100,000+ members,
+                        CSV export, and hidden/private group scraping.
+                    </p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Max Members</label>
+                            <input type="number" id="ps_max_members" value="50000" min="100" max="500000" step="1000">
+                            <span class="form-hint">Maximum members to scrape (default: 50,000)</span>
+                        </div>
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <div class="toggle-group">
+                                <label class="toggle">
+                                    <input type="checkbox" id="ps_hidden_mode">
+                                    <span class="toggle-slider"></span>
+                                    Hidden Mode (for private groups)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="premium-features">
+                        <div class="feature-item">🚀 All accounts run in parallel</div>
+                        <div class="feature-item">📊 Real-time progress tracking</div>
+                        <div class="feature-item">📋 CSV export (members + contacts)</div>
+                        <div class="feature-item">🕵️ Hidden/private group support</div>
+                        <div class="feature-item">🏷️ Auto-dedup & filter</div>
+                    </div>
+                    <button class="btn btn-premium btn-lg" id="btnPremiumScrape" onclick="runPremiumScrape()">
+                        ⚡ Start Premium Scraping
+                    </button>
+                    <div id="premiumProgress" class="hidden" style="margin-top: 16px;">
+                        <div class="progress-container">
+                            <div class="progress-bar premium-bar" id="premiumProgressBar" style="width: 0%;"></div>
+                        </div>
+                        <p class="text-center" id="premiumProgressText">0 members scraped</p>
+                    </div>
+                    <div id="premiumResult" class="result-box hidden" style="margin-top: 16px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page: Premium Auto-Add -->
+        <section class="page" id="page-premium-adder">
+            <div class="card">
+                <div class="card-header">
+                    <h2>💎 Premium Auto-Add Members</h2>
+                    <span class="badge badge-premium">PREMIUM</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Auto-add scraped members using ALL accounts in round-robin rotation.
+                        Configurable sleep intervals between adds to avoid rate limits.
+                        Resumes from last position automatically.
+                    </p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Sleep Interval (seconds)</label>
+                            <input type="number" id="adderSleepInterval" value="" min="0" step="0.5"
+                                placeholder="Auto (10s / #accounts)">
+                            <small>Leave empty for auto: 10 seconds divided by number of accounts</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Max Adds (0 = unlimited)</label>
+                            <input type="number" id="adderMaxAdds" value="0" min="0" step="1">
+                            <small>Stop after adding this many members</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Method</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="premium_add_method" value="username" checked>
+                                    By Username
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="premium_add_method" value="id">
+                                    By User ID
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Stop on "Too Many Channels" Limit</label>
+                            <div class="toggle-group">
+                                <label class="toggle">
+                                    <input type="checkbox" id="adderStopOnLimit">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span>Stop account when Telegram limits channel joins</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="premium-features">
+                        <span>✅ Round-robin across all accounts</span>
+                        <span>✅ Auto-resume from last position</span>
+                        <span>✅ Configurable sleep intervals</span>
+                        <span>✅ Handles FloodWait, bans, privacy</span>
+                    </div>
+                    <button class="btn btn-premium" id="btnPremiumAdder" onclick="runPremiumAdder()"
+                        style="margin-top: 16px;">
+                        💎 Start Premium Auto-Add
+                    </button>
+                    <div id="premiumAdderProgress" class="hidden" style="margin-top: 16px;">
+                        <div class="progress-bar premium-bar">
+                            <div class="progress-fill" id="premiumAdderBar" style="width:0%"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <span id="premiumAdderProgressText">0 / 0 processed</span>
+                            <span id="premiumAdderPct">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page: Mass DM -->
+        <section class="page" id="page-premium-dm">
+            <div class="card">
+                <div class="card-header">
+                    <h2>✉️ Mass DM — Direct Messages</h2>
+                    <span class="badge badge-premium">PREMIUM</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Send personalized direct messages to ALL scraped members from data/user.json.
+                        Uses round-robin across all accounts with configurable delays.
+                        Resumes from checkpoint if interrupted.
+                    </p>
+                    <div class="form-grid">
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>Message to Send</label>
+                            <textarea id="dmMessage" rows="4"
+                                style="width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-family: inherit; resize: vertical;"
+                                placeholder="Type your DM message here... Use {name} for member name, {username} for @username"></textarea>
+                            <small>Hint: You can use {'{name}'} and {'{username}'} as placeholders — they'll be replaced
+                                with each member's data.</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Sleep Interval (seconds)</label>
+                            <input type="number" id="dmSleepInterval" value="" min="0" step="0.5"
+                                placeholder="Auto (10s / #accounts)">
+                            <small>Leave empty for auto</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Max DMs (0 = unlimited)</label>
+                            <input type="number" id="dmMaxDms" value="0" min="0" step="1">
+                            <small>Stop after sending this many messages</small>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <div class="toggle-group">
+                                <label class="toggle">
+                                    <input type="checkbox" id="dmSkipBots" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span>Skip bots</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="premium-features">
+                        <span>✅ Round-robin across all accounts</span>
+                        <span>✅ Auto-resume from checkpoint</span>
+                        <span>✅ {name} and {username} placeholders</span>
+                        <span>✅ Handles FloodWait, privacy, bans</span>
+                    </div>
+                    <button class="btn btn-premium" id="btnMassDm" onclick="runMassDm()" style="margin-top: 16px;">
+                        ✉️ Start Mass DM
+                    </button>
+                    <div id="massDmProgress" class="hidden" style="margin-top: 16px;">
+                        <div class="progress-bar premium-bar">
+                            <div class="progress-fill" id="massDmBar" style="width:0%"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <span id="massDmProgressText">0 / 0 processed</span>
+                            <span id="massDmPct">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page: Mass Report -->
+        <section class="page" id="page-premium-report">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🚨 Mass Report — Report Channel/Group</h2>
+                    <span class="badge badge-premium">PREMIUM</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Report any Telegram channel, group, bot, or user using ALL your accounts simultaneously.
+                        Supports all Telegram report reasons with configurable delays.
+                    </p>
+                    <div class="form-grid">
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>Target to Report</label>
+                            <input type="text" id="reportTarget" style="width: 100%;"
+                                placeholder="@username, t.me/joinchat/..., or numeric ID">
+                            <small>Enter the @username, invite link, or numeric ID of the channel/group/user to
+                                report</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Report Reason</label>
+                            <select id="reportReason"
+                                style="width: 100%; padding: 10px; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: 6px;">
+                                <option value="spam">Spam</option>
+                                <option value="violence">Violence</option>
+                                <option value="pornography">Pornography</option>
+                                <option value="child_abuse">Child Abuse</option>
+                                <option value="copyright">Copyright</option>
+                                <option value="fake">Fake Account</option>
+                                <option value="illegal_drugs">Illegal Drugs</option>
+                                <option value="personal_details">Personal Details</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Additional Message (optional)</label>
+                            <input type="text" id="reportMessage" style="width: 100%;"
+                                placeholder="Additional context for the report...">
+                        </div>
+                        <div class="form-group">
+                            <label>Sleep Interval (seconds)</label>
+                            <input type="number" id="reportSleepInterval" value="" min="0" step="0.5"
+                                placeholder="Auto (10s / #accounts)">
+                            <small>Leave empty for auto</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Max Reports (0 = 1 per account)</label>
+                            <input type="number" id="reportMaxReports" value="0" min="0" step="1">
+                            <small>Stop after this many reports</small>
+                        </div>
+                    </div>
+                    <div class="premium-features">
+                        <span>✅ Round-robin across all accounts</span>
+                        <span>✅ 9 report reason types</span>
+                        <span>✅ Handles FloodWait & bans</span>
+                        <span>✅ Real-time progress</span>
+                    </div>
+                    <button class="btn btn-premium" id="btnMassReport" onclick="runMassReport()"
+                        style="margin-top: 16px;">
+                        🚨 Start Mass Report
+                    </button>
+                    <div id="massReportProgress" class="hidden" style="margin-top: 16px;">
+                        <div class="progress-bar premium-bar">
+                            <div class="progress-fill" id="massReportBar" style="width:0%"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <span id="massReportCount">0 / 0</span>
+                            <span id="massReportPct">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page: Premium Group Actions (Join/Leave) -->
+        <section class="page" id="page-premium-group-actions">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🔗 Join Groups — Bulk Join All Accounts</h2>
+                    <span class="badge badge-premium">PREMIUM</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Make all configured accounts join a specific Telegram group or channel.
+                        Supports joining a single group or both source and target simultaneously.
+                    </p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Source Group (@username or ID)</label>
+                            <input type="text" id="joinSourceGroup" style="width: 100%;"
+                                placeholder="@groupname or numeric ID">
+                            <small>Group for all accounts to join</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Mode</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="joinMode" value="single" checked>
+                                    <span>Single Group</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="joinMode" value="both">
+                                    <span>Both Groups</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group" id="joinTargetGroupWrapper" style="display: none;">
+                            <label>Target Group (@username or ID)</label>
+                            <input type="text" id="joinTargetGroup" style="width: 100%;"
+                                placeholder="@groupname or numeric ID">
+                            <small>Second group for accounts to join (both mode)</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Sleep Interval (seconds)</label>
+                            <input type="number" id="joinSleepInterval" value="0" min="0" step="0.5"
+                                style="width: 100%;">
+                            <small>Seconds between each account join (0 = batch parallel)</small>
+                        </div>
+                    </div>
+                    <div class="premium-features">
+                        <span>✅ Parallel batch joining (10 accounts at a time)</span>
+                        <span>✅ Handles FloodWait, bans & private groups</span>
+                        <span>✅ Single or dual-group mode</span>
+                        <span>✅ Real-time progress tracking</span>
+                    </div>
+                    <button class="btn btn-premium" id="btnPremiumJoin" onclick="runPremiumJoin()"
+                        style="margin-top: 16px;">
+                        🔗 Start Bulk Join
+                    </button>
+                    <div id="premiumJoinProgress" class="hidden" style="margin-top: 16px;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="joinProgressBar" style="width: 0%;"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <span id="joinProgressText">0/0 joined</span>
+                            <span id="joinPct">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <h2>🚪 Leave Groups — Bulk Leave All Accounts</h2>
+                    <span class="badge badge-premium">PREMIUM</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Make all configured accounts leave a specific Telegram group or channel.
+                        Supports leaving a single group or both source and target simultaneously.
+                    </p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Source Group (@username or ID)</label>
+                            <input type="text" id="leaveSourceGroup" style="width: 100%;"
+                                placeholder="@groupname or numeric ID">
+                            <small>Group for all accounts to leave</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Mode</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="leaveMode" value="single" checked>
+                                    <span>Single Group</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="leaveMode" value="both">
+                                    <span>Both Groups</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group" id="leaveTargetGroupWrapper" style="display: none;">
+                            <label>Target Group (@username or ID)</label>
+                            <input type="text" id="leaveTargetGroup" style="width: 100%;"
+                                placeholder="@groupname or numeric ID">
+                            <small>Second group for accounts to leave (both mode)</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Sleep Interval (seconds)</label>
+                            <input type="number" id="leaveSleepInterval" value="0" min="0" step="0.5"
+                                style="width: 100%;">
+                            <small>Seconds between each account leave (0 = batch parallel)</small>
+                        </div>
+                    </div>
+                    <div class="premium-features">
+                        <span>✅ Parallel batch leaving (10 accounts at a time)</span>
+                        <span>✅ Handles FloodWait & errors gracefully</span>
+                        <span>✅ Single or dual-group mode</span>
+                        <span>✅ Real-time progress tracking</span>
+                    </div>
+                    <button class="btn btn-premium" id="btnPremiumLeave" onclick="runPremiumLeave()"
+                        style="margin-top: 16px;">
+                        🚪 Start Bulk Leave
+                    </button>
+                    <div id="premiumLeaveProgress" class="hidden" style="margin-top: 16px;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="leaveProgressBar" style="width: 0%;"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <span id="leaveProgressText">0/0 left</span>
+                            <span id="leavePct">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page: Add Members -->
+        <section class="page" id="page-add">
+            <div class="card">
+                <div class="card-header">
+                    <h2>➕ Add Members to Target Group</h2>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Add scraped members from source group to the target group using all logged-in
+                        accounts.</p>
+                    <div class="form-group">
+                        <label>Method</label>
+                        <div class="radio-group">
+                            <label class="radio"><input type="radio" name="addMethod" value="username" checked>
+                                Username</label>
+                            <label class="radio"><input type="radio" name="addMethod" value="id"> User ID</label>
+                        </div>
+                    </div>
+                    <button class="btn btn-success btn-lg" onclick="runAddMembers()">➕ Start Adding Members</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page: Leave Groups -->
+        <section class="page" id="page-leave">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🚪 Leave Groups</h2>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Leave source group only, or both source + target groups with all accounts.</p>
+                    <div class="form-group">
+                        <label>Leave Option</label>
+                        <div class="radio-group">
+                            <label class="radio"><input type="radio" name="leaveOption" value="1" checked> Leave Source
+                                Group Only</label>
+                            <label class="radio"><input type="radio" name="leaveOption" value="2"> Leave Both
+                                Groups</label>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger btn-lg" onclick="runLeave()">🚪 Leave Groups</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page: Statistics -->
+        <section class="page" id="page-stats">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value" id="statCounter">0</div>
+                    <div class="stat-label">Total Processed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">➕</div>
+                    <div class="stat-value success" id="statAdded">0</div>
+                    <div class="stat-label">Members Added</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏭️</div>
+                    <div class="stat-value warn" id="statSkipped">0</div>
+                    <div class="stat-label">Skipped</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔒</div>
+                    <div class="stat-value error" id="statPrivacy">0</div>
+                    <div class="stat-label">Privacy Restricted</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-value info" id="statChannelLimit">0</div>
+                    <div class="stat-label">Channel Limit</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-value" id="statLeftToAdd">0</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:20px;">
+                <div class="card-header">
+                    <h2>📋 Progress Bar</h2>
+                </div>
+                <div class="card-body">
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+                    </div>
+                    <p class="text-center" id="progressText">No operation in progress</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Console / Log Output -->
+        <section class="console-section" id="consoleSection">
+            <div class="card console-card">
+                <div class="card-header">
+                    <h2>📟 Console Output</h2>
+                    <button class="btn btn-sm btn-outline" onclick="clearConsole()">🗑️ Clear</button>
+                </div>
+                <div class="card-body console-body" id="consoleOutput">
+                    <div class="console-line"><span class="log-time">--:--:--</span> Dashboard ready. Configure your
+                        settings and start.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+</body>
+
+</html>

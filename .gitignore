@@ -1,0 +1,38 @@
+# Local credentials and account data
+TelegramAdderTool-main/config.json
+TelegramAdderTool-main/phone.csv
+TelegramAdderTool-main/session/
+
+# Generated member and runtime data
+TelegramAdderTool-main/data/
+TelegramAdderTool-main/logs/
+TelegramAdderTool-main/*.log
+TelegramAdderTool-main/current_count.py
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build and coverage output
+build/
+dist/
+*.egg-info/
+.coverage
+htmlcov/

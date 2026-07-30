@@ -1,0 +1,8 @@
+pyrogram
+TgCrypto
+readchar
+pyfiglet
+colorama
+Flask
+flask-socketio
+python-socketio
